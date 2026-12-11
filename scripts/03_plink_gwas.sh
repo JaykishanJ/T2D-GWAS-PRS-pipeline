@@ -158,7 +158,7 @@ else
     ARGS+=(--logistic)
   fi
   if [[ -n "$COVAR" ]]; then ARGS+=(hide-covar); fi
-  ARGS+=(--out "$OUT")
+  ARGS+=(--ci 0.95 --out "$OUT")
 fi
 
 echo "Running: $PLINK ${ARGS[*]}"

@@ -94,7 +94,7 @@ else
   "$PLINK_CMD" --bfile "$TMP_DIR/sim_target" --extract "$TMP_DIR/rand500.snplist" --recode A --out "$TMP_DIR/target_raw" >/dev/null
 fi
 
-Rscript -e '
+Rscript - "$TMP_DIR/target_raw.raw" "$TMP_DIR/sim_target.pheno" <<'RS'
 args <- commandArgs(trailingOnly = TRUE)
 raw <- read.table(args[1], header = TRUE, check.names = FALSE, stringsAsFactors = FALSE)
 ph  <- read.table(args[2], header = TRUE, colClasses = c("character", "character", NA))
@@ -119,7 +119,7 @@ cat(sprintf("  50-draw random-SNP AUC: mean=%.4f, 95%% interval=[%.4f, %.4f]\n",
 if (mu < 0.48 || mu > 0.52 || qs[1] > 0.50 || qs[2] < 0.50) {
   stop("Random-SNP null failed: mean outside [0.48, 0.52] or 95% interval excludes 0.50")
 }
-' "$TMP_DIR/target_raw.raw" "$TMP_DIR/sim_target.pheno"
+RS
 echo "  PASS: 50-draw random-SNP PRS null centered at 0.50"
 
 echo ""

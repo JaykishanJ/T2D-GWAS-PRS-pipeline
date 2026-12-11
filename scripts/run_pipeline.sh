@@ -425,7 +425,7 @@ else
 fi
 SB_ARGS=("$QC" "$GRM" --out "$SB" --gctb "$GCTB" --plink "$PLINK" --model "$MODEL" --threads "$THREADS"
          --burnin "$BURNIN" --chain "$CHAIN" --out-freq 100
-         --pi 0.95,0.02,0.02,0.01)
+         --pi "0.95,0.02,0.02,0.01")
 if [[ -n "$LDM" ]]; then SB_ARGS+=(--ldm "$LDM"); fi
 if [[ -n "$MLDM" ]]; then SB_ARGS+=(--mldm "$MLDM"); fi
 if [[ -n "$GWAS_FILE" && -f "$GWAS_FILE" ]]; then SB_ARGS+=(--gwas-summary "$GWAS_FILE"); fi

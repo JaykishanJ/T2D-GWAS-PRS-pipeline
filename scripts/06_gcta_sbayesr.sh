@@ -39,7 +39,6 @@ PLINK="plink"
 BURNIN=10000
 CHAIN=50000
 OUT_FREQ=100
-SAVE_FREQ=100
 PI="0.95,0.02,0.02,0.01"
 GAMMA="0.0,0.01,0.1,1.0"
 THREADS=1
@@ -104,7 +103,7 @@ while [[ $# -gt 0 ]]; do
     --burnin)       BURNIN="$2"; shift 2 ;;
     --chain)        CHAIN="$2"; shift 2 ;;
     --out-freq)     OUT_FREQ="$2"; shift 2 ;;
-    --save-freq)    SAVE_FREQ="$2"; shift 2 ;;
+    --save-freq)    shift 2 ;;
     --pi)           PI="$2"; shift 2 ;;
     --gamma)        GAMMA="$2"; shift 2 ;;
     --threads)      THREADS="$2"; shift 2 ;;
@@ -338,7 +337,13 @@ or_raw <- pick_col(gwas, c("OR", "odds_ratio"))
 b <- if (!is.null(b_raw)) suppressWarnings(as.numeric(b_raw)) else log(suppressWarnings(as.numeric(or_raw)))
 
 se_raw <- pick_col(gwas, c("standard_error", "SE", "LOG(OR)_SE", "StdErr", "se"))
-se <- suppressWarnings(as.numeric(se_raw))
+if (!is.null(se_raw)) {
+  se <- suppressWarnings(as.numeric(se_raw))
+} else {
+  stat_raw <- pick_col(gwas, c("STAT", "T_STAT", "Z_STAT", "Z"))
+  stat_v <- if (!is.null(stat_raw)) suppressWarnings(as.numeric(stat_raw)) else rep(NA_real_, length(b))
+  se <- ifelse(!is.na(stat_v) & stat_v != 0 & !is.na(b) & b != 0, abs(b / stat_v), NA_real_)
+}
 
 p_raw <- pick_col(gwas, c("p_value", "P", "P-value", "p"))
 p <- suppressWarnings(as.numeric(p_raw))
@@ -383,13 +388,17 @@ if (!is.null(bim_map)) {
   b_idx <- match(snp, bim_map$SNP)
   has_b <- !is.na(b_idx)
   if (any(has_b)) {
-    u1 <- toupper(a1[has_b]); u2 <- toupper(a2[has_b])
-    b1 <- toupper(bim_map$BIM_A1[b_idx[has_b]]); b2 <- toupper(bim_map$BIM_A2[b_idx[has_b]])
-    is_pal <- (u1 == "A" & u2 == "T") | (u1 == "T" & u2 == "A") | (u1 == "C" & u2 == "G") | (u1 == "G" & u2 == "C")
+    case_distinct <- any(toupper(a1[has_b]) == toupper(a2[has_b]) & a1[has_b] != a2[has_b], na.rm = TRUE)
+    u1 <- if (case_distinct) a1[has_b] else toupper(a1[has_b])
+    u2 <- if (case_distinct) a2[has_b] else toupper(a2[has_b])
+    b1 <- if (case_distinct) bim_map$BIM_A1[b_idx[has_b]] else toupper(bim_map$BIM_A1[b_idx[has_b]])
+    b2 <- if (case_distinct) bim_map$BIM_A2[b_idx[has_b]] else toupper(bim_map$BIM_A2[b_idx[has_b]])
+    is_pal <- (toupper(u1) == "A" & toupper(u2) == "T") | (toupper(u1) == "T" & toupper(u2) == "A") |
+              (toupper(u1) == "C" & toupper(u2) == "G") | (toupper(u1) == "G" & toupper(u2) == "C")
     exact_m <- (u1 == b1 & u2 == b2)
     swap_m  <- (u1 == b2 & u2 == b1)
     comp <- function(x) chartr("ACGT", "TGCA", x)
-    strand_m <- !is_pal & !exact_m & !swap_m & ((comp(u1) == b1 & comp(u2) == b2) | (comp(u1) == b2 & comp(u2) == b1))
+    strand_m <- !case_distinct & !is_pal & !exact_m & !swap_m & ((comp(u1) == b1 & comp(u2) == b2) | (comp(u1) == b2 & comp(u2) == b1))
     mismatch_m <- !exact_m & !swap_m & !strand_m
     ambig_pal <- is_pal & !is.na(af[has_b]) & af[has_b] >= 0.42 & af[has_b] <= 0.58
 
