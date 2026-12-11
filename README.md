@@ -1,5 +1,7 @@
 # T2D & Complex-Trait GWAS + PRS Pipeline (Bash + R)
 
+[![CI](https://github.com/JaykishanJ/t2d-gwas-prs-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/JaykishanJ/t2d-gwas-prs-pipeline/actions/workflows/ci.yml)
+
 A pure **Bash + R** pipeline (zero Python dependencies) for **genotype quality control**, **single-SNP GWAS**, **GRM/PCA**, **GREML SNP heritability**, **GCTB SBayesR Bayesian effect estimation**, and **Polygenic Risk Score (PRS)** construction and evaluation.
 
 ---
