@@ -42,6 +42,7 @@ OUT_FREQ=100
 PI="0.95,0.02,0.02,0.01"
 GAMMA="0.0,0.01,0.1,1.0"
 THREADS=1
+MIN_INFO="0.8"
 ALLOW_ZERO_EFFECTS=false
 
 usage() {
@@ -72,6 +73,7 @@ usage() {
   echo "  --pi V1,V2,V3,V4     Mixture proportions for 4 components (default: $PI)"
   echo "  --gamma G1,G2,G3,G4  Variance scaling factors (default: $GAMMA)"
   echo "  --threads N          Number of threads (default: $THREADS)"
+  echo "  --min-info F         Min imputation INFO/R2 when column present (default: $MIN_INFO)"
   echo "  --allow-zero-effects Do not fail if all posterior effects are zero (tiny smoke tests only)"
   echo "  -h, --help           Show this help message"
   exit 0
@@ -107,6 +109,7 @@ while [[ $# -gt 0 ]]; do
     --pi)           PI="$2"; shift 2 ;;
     --gamma)        GAMMA="$2"; shift 2 ;;
     --threads)      THREADS="$2"; shift 2 ;;
+    --min-info)     MIN_INFO="$2"; shift 2 ;;
     --allow-zero-effects) ALLOW_ZERO_EFFECTS=true; shift ;;
     -h|--help)      usage ;;
     -*) echo "Unknown option: $1" >&2; usage ;;
@@ -213,6 +216,7 @@ MA_FILE="${OUT}.ma"
 cat > "$TMP_DIR/make_ma.R" <<'RS'
 args <- commandArgs(trailingOnly = TRUE)
 gwas_path <- args[1]; freq_path <- args[2]; bim_path <- args[3]; out_path <- args[4]
+min_info <- if (length(args) >= 5L) suppressWarnings(as.numeric(args[5])) else 0.8
 harm_prefix <- sub("\\.ma$", "", out_path)
 
 read_header_meta <- function(path) {
@@ -302,6 +306,17 @@ if (nzchar(freq_path) && file.exists(freq_path)) {
 
 if ("TEST" %in% names(gwas)) {
   gwas <- gwas[gwas$TEST == "ADD", , drop = FALSE]
+}
+
+info_raw <- pick_col(gwas, c("INFO", "info", "R2", "r2", "IMPUTE_INFO", "RSQ", "rsq"))
+if (!is.null(info_raw) && !is.na(min_info) && min_info > 0) {
+  info_v <- suppressWarnings(as.numeric(info_raw))
+  keep_info <- is.na(info_v) | info_v >= min_info
+  n_drop_info <- sum(!keep_info)
+  if (n_drop_info > 0L) {
+    cat(sprintf("[qc] Dropped %d SNP(s) with INFO/R2 < %.2f.\n", n_drop_info, min_info), file = stderr())
+    gwas <- gwas[keep_info, , drop = FALSE]
+  }
 }
 
 snp <- pick_col(gwas, c("rsid", "SNP", "ID", "variant_id", "MarkerName"))
@@ -496,7 +511,7 @@ out_df <- data.frame(
 )
 write.table(out_df, file = out_path, sep = " ", row.names = FALSE, col.names = TRUE, quote = FALSE)
 RS
-Rscript "$TMP_DIR/make_ma.R" "$GWAS_SUMMARY" "$FREQ_FILE" "$BIM_PATH" "$MA_FILE"
+Rscript "$TMP_DIR/make_ma.R" "$GWAS_SUMMARY" "$FREQ_FILE" "$BIM_PATH" "$MA_FILE" "$MIN_INFO"
 
 # --- Step 3: build shrunk LD matrix if neither --ldm nor --mldm provided ---
 if [[ -z "$LDM" && -z "$MLDM" ]]; then
