@@ -207,20 +207,7 @@ bash scripts/06_gcta_sbayesr.sh \
 
 ---
 
-## 7. Diagnostic & Evaluation Figures
-
-Regenerate all stage-by-stage figures (PDF + PNG in `docs/figures/`, documented in [LEGENDS.md](docs/figures/LEGENDS.md)) deterministically via:
-
-```bash
-make figures
-```
-
-![QC Diagnostics](docs/figures/01_qc_diagnostics.png)
-![GWAS Manhattan & QQ](docs/figures/03_gwas_manhattan_qq.png)
-
----
-
-## 8. Data Availability & Citation
+## 7. Data Availability & Citation
 
 * **Included datasets:** Only synthetic test datasets (`data/example/`, `data/simulated_10k/`) are included in this repository. Individual-level genotype and clinical data from real T2D cohorts are **not** redistributed due to participant privacy and data-access restrictions.
 * **Public summary statistics:** To benchmark or fit SBayesR on published T2D GWAS summary statistics, download publicly available datasets such as the **DIAMANTE** T2D consortium summary statistics (via the GWAS Catalog or T2D Knowledge Portal) and pass the `.txt.gz` file to `scripts/06_gcta_sbayesr.sh --gwas-summary ...`.
