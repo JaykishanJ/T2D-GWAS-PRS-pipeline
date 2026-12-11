@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install R, ShellCheck, and PLINK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y r-base shellcheck unzip
+          PLINK_URL="https://s3.amazonaws.com/plink1-assets/plink_linux_x86_64_20230116.zip"
+          curl -sSL -o /tmp/plink.zip "$PLINK_URL"
+          unzip -o -q /tmp/plink.zip -d /tmp/plink_dir
+          chmod +x /tmp/plink_dir/plink
+          echo "/tmp/plink_dir" >> "$GITHUB_PATH"
+
+      - name: Lint shell scripts
+        run: |
+          shellcheck scripts/*.sh tests/*.sh
+
+      - name: Run smoke test
+        run: |
+          bash tests/test_pipeline.sh
+
+      - name: Run null-control tests
+        run: |
+          bash tests/test_null_controls.sh
+
+      - name: Verify committed README figures
+        run: |
+          test -s docs/figures/01_qc_diagnostics.png
+          test -s docs/figures/03_gwas_manhattan_qq.png

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this pipeline in your research, please cite it using the metadata below."
+title: "T2D & Complex-Trait GWAS + SBayesR PRS Pipeline"
+version: 1.0.0
+date-released: 2026-12-11
+license: MIT
+type: software
+authors:
+  - name: "t2d-gwas-prs-pipeline contributors"
+keywords:
+  - GWAS
+  - polygenic risk score
+  - SBayesR
+  - type 2 diabetes
+  - PLINK
+  - GCTA
+  - GCTB

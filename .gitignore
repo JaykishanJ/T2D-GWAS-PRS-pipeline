@@ -1,0 +1,60 @@
+# Data directories (large files — do not commit)
+data/
+results/
+
+# PLINK / GCTA binary and intermediate files
+*.bed
+*.bim
+*.fam
+*.bimbam
+*.grm.bin
+*.grm.N.bin
+*.grm.id
+*.hsq
+*.log
+*.eigenval
+*.eigenvec
+*.pca
+*.assoc.linear
+*.assoc.logistic
+*.assoc.adjust
+*.qassoc
+*.adjust
+*.frq
+*.frq.strat
+*.het
+*.mind
+*.imiss
+*.lmiss
+*.hh
+*.snpset
+*.snpRes
+*.snpRes.wgt
+*.profile
+*.sscore
+*.raw
+*.vcf
+*.vcf.gz
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+Rplots.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb

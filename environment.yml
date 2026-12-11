@@ -1,0 +1,13 @@
+name: t2d-gwas-prs
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.3.3
+  - r-data.table=1.15.4
+  - r-r.utils=2.12.3
+  - plink2=2.00a6LM
+  - gcta=1.94.1
+  - shellcheck=0.10.0
+  # Note: GCTB 2.01 is not packaged on conda-forge/bioconda; use the Dockerfile
+  # for a fully pinned container image including GCTB 2.01.

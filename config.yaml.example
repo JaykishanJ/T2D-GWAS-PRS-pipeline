@@ -1,0 +1,36 @@
+# GWAS + PRS SBayesR pipeline configuration
+# Copy this file to config.yaml and edit for your study.
+
+# ---- Tool paths ----
+plink: plink          # path to PLINK executable (plink or plink2)
+gcta: gcta64          # path to GCTA executable (gcta64)
+
+# ---- Input data ----
+genotype: data/raw/your_data.bed   # PLINK binary genotype file (bed/bim/fam)
+phenotype: data/raw/your_data.pheno   # phenotype file (FID IID pheno1 pheno2 ...)
+covariates: data/raw/your_data.covar  # covariate file (optional)
+
+# ---- QC thresholds ----
+maf: 0.01
+geno: 0.02          # per-SNP missingness threshold
+mind: 0.02          # per-sample missingness threshold
+hwe: 0.000001       # Hardy-Weinberg equilibrium p-value threshold
+relatedness: 0.05   # PLINK -king cutoff for relatedness pruning
+
+# ---- Association model ----
+model: linear         # linear (quantitative) or logistic (binary)
+
+# ---- GCTA SBayesR settings ----
+sbayesr:
+  burnin: 10000
+  chain: 50000
+  out_freq: 100
+  save_freq: 100
+  pi: [0.95, 0.04, 0.004, 0.006]   # mixture proportions for the 4 components
+
+# ---- PRS settings ----
+prs:
+  clump_p1: 1        # clumping p-value threshold 1
+  clump_r2: 0.1      # clumping LD r^2 threshold
+  clump_kb: 250      # clumping window size (kb)
+  score_p: [0.001, 0.01, 0.05, 0.1, 0.5, 1]   # p-value thresholds for scoring
