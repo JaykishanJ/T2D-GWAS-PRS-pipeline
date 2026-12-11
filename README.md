@@ -4,6 +4,8 @@
 
 A pure **Bash + R** pipeline (zero Python dependencies) for **genotype quality control**, **single-SNP GWAS**, **GRM/PCA**, **GREML SNP heritability**, **GCTB SBayesR Bayesian effect estimation**, and **Polygenic Risk Score (PRS)** construction and evaluation.
 
+![Pipeline Workflow Overview](docs/figures/workflow_overview.jpg)
+
 ---
 
 ## 1. Pipeline Overview
